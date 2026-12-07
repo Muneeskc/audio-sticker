@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101813">
+<meta name="description" content="Create audio clips and sticker images locally on your device.">
+<link rel="manifest" href="manifest.json">
+<title>Sound Sticker Studio</title>
+<style>
+:root{--bg:#0d1511;--panel:#17231c;--panel2:#1d2c23;--line:#2c4033;--text:#f1f6f1;--muted:#a4b5a8;--green:#9be2ad;--green2:#4bbd78;--gold:#e8c78c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#20372a 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 14px;max-width:900px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#b4efc1,#438e60);display:grid;place-items:center;color:#102116;font-size:22px;font-weight:900;box-shadow:0 8px 24px #0005}
+h1{font-size:18px;letter-spacing:.04em;margin:0}.tag{font-size:11px;color:var(--muted);letter-spacing:.16em}
+main{max-width:900px;margin:auto;padding:8px 16px 40px}.hero{padding:22px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#1d3024,#142019);margin:8px 0 18px}
+.eyebrow{color:var(--green);font-size:11px;letter-spacing:.18em;font-weight:800}.hero h2{font-size:27px;line-height:1.1;margin:9px 0}.hero p{color:var(--muted);margin:0;max-width:580px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:3px 0 13px}.tab{border:1px solid var(--line);border-radius:999px;padding:10px 15px;background:var(--panel);color:var(--muted);white-space:nowrap;font-weight:650}.tab.active{background:var(--green);color:#102116;border-color:var(--green)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 14px}.card h3{margin:0 0 5px;font-size:17px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.drop{border:1px dashed #56745e;border-radius:16px;padding:22px 14px;text-align:center;background:#101b14}.drop strong{display:block;margin:6px 0}.drop small{color:var(--muted)}
+input[type=file]{display:none}.pick{display:inline-flex;align-items:center;justify-content:center;background:var(--green);color:#102116;border:0;border-radius:12px;padding:11px 16px;font-weight:800;margin-top:12px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.grow{flex:1;min-width:180px}
+label{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}input[type=range]{width:100%;accent-color:var(--green2)}input[type=text],select{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0f1913;color:var(--text)}
+.btn{border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:var(--panel2);color:var(--text);font-weight:700}.btn.primary{background:var(--green);border-color:var(--green);color:#102116}.btn:disabled{opacity:.4}
+audio,video{width:100%;margin-top:12px;border-radius:12px}canvas{max-width:100%;max-height:320px;background:repeating-conic-gradient(#25352b 0 25%,#1b2a20 0 50%) 50%/18px 18px;border-radius:12px;margin-top:12px}
+.status{font-size:13px;color:var(--gold);min-height:20px;margin-top:10px}.hint{font-size:12px;color:var(--muted);line-height:1.5}.hidden{display:none!important}.rangevals{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+footer{text-align:center;color:#83978a;font-size:12px;padding:18px}
+@media(min-width:700px){.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hero h2{font-size:34px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">♫</div><div><h1>SOUND STICKER STUDIO</h1><div class="tag">MAKE EVERY MOMENT SPEAK</div></div></div><button class="btn" id="installBtn" hidden>Install app</button></header>
+<main>
+<section class="hero"><div class="eyebrow">YOUR CREATIVE TOOLKIT</div><h2>Make sounds.<br>Make stickers.</h2><p>Trim audio, prepare images and export files on your device. Your media stays on your phone.</p></section>
+<nav class="tabs"><button class="tab active" data-tab="audio">♫ Audio Studio</button><button class="tab" data-tab="image">▧ Sticker Image</button><button class="tab" data-tab="video">▶ Video Lab</button></nav>
+<section id="audio" class="panel">
+<div class="card"><h3>Audio Studio</h3><p class="sub">Import an audio file, choose a section and export it as WAV.</p>
+<div class="drop"><div style="font-size:28px">♫</div><strong>Choose an audio file</strong><small>MP3, WAV, M4A, AAC, OGG and other browser-supported formats</small><label class="pick" for="audioFile">Browse audio</label><input id="audioFile" type="file" accept="audio/*"></div>
+<div id="audioEditor" class="hidden">
+<audio id="audioPreview" controls></audio>
+<label>Start point <span id="startLabel">0.0s</span></label><input id="startRange" type="range" min="0" max="100" value="0" step=".1">
+<label>End point <span id="endLabel">0.0s</span></label><input id="endRange" type="range" min="0" max="100" value="100" step=".1">
+<div class="rangevals"><span>Start</span><span id="durationLabel">Duration: —</span><span>End</span></div>
+<div class="row" style="margin-top:16px"><button class="btn primary" id="exportWav">Export trimmed WAV</button><button class="btn" id="resetAudio">Reset trim</button></div>
+<div class="status" id="audioStatus"></div>
+</div></div>
+<div class="card"><h3>Voice Recorder</h3><p class="sub">Record a quick voice clip in your browser, then download it.</p><div class="row"><button class="btn primary" id="recordBtn">● Start recording</button><button class="btn" id="stopRecord" disabled>Stop</button></div><audio id="recordPreview" controls class="hidden"></audio><a id="recordDownload" class="btn hidden" download="my-recording.webm">Download recording</a><div class="status" id="recordStatus"></div><p class="hint">Microphone permission is requested only when you press Start recording.</p></div>
+</section>
+<section id="image" class="panel hidden">
+<div class="card"><h3>Sticker Image Maker</h3><p class="sub">Prepare a square PNG image for use as a sticker. Transparent PNG is supported.</p>
+<div class="drop"><div style="font-size:28px">▧</div><strong>Choose an image</strong><small>PNG, JPG, WEBP and GIF first frame</small><label class="pick" for="imageFile">Browse image</label><input id="imageFile" type="file" accept="image/*"></div>
+<canvas id="imageCanvas" width="512" height="512" class="hidden"></canvas>
+<label>Sticker background</label><select id="bgMode"><option value="transparent">Keep transparent</option><option value="white">White</option><option value="green">Green</option></select>
+<div class="row" style="margin-top:14px"><button id="exportPng" class="btn primary" disabled>Export 512 × 512 PNG</button></div><div class="status" id="imageStatus"></div><p class="hint">This creates a standard PNG image. It is not automatically registered as a WhatsApp sticker pack.</p></div>
+</section>
+<section id="video" class="panel hidden">
+<div class="card"><h3>Video Lab</h3><p class="sub">Load and preview a video. Video-to-audio extraction and animated sticker export are planned for the next build stage.</p>
+<div class="drop"><div style="font-size:28px">▶</div><strong>Choose a video</strong><small>MP4, MOV, WEBM and browser-supported formats</small><label class="pick" for="videoFile">Browse video</label><input id="videoFile" type="file" accept="video/*"></div>
+<video id="videoPreview" controls playsinline class="hidden"></video><div class="status" id="videoStatus"></div></div>
+</section>
+<footer>Sound Sticker Studio · Local-first PWA · Your files stay on your device</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));}));
+let audioBuffer=null,audioName='clip',audioURL=null;
+$('audioFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;audioName=f.name.replace(/\.[^.]+$/,'')||'clip';if(audioURL)URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(f);$('audioPreview').src=audioURL;$('audioEditor').classList.remove('hidden');$('audioStatus').textContent='Loading audio for trimming…';try{const ctx=new (window.AudioContext||window.webkitAudioContext)();audioBuffer=await ctx.decodeAudioData(await f.arrayBuffer());await ctx.close();const d=audioBuffer.duration;$('startRange').max=d;$('endRange').max=d;$('endRange').value=d;$('startRange').value=0;updateTrim();$('audioStatus').textContent='Ready. Select a section and export.';}catch(err){audioBuffer=null;$('audioStatus').textContent='This audio format could not be decoded by this browser. Try MP3 or WAV.';}});
+function updateTrim(){if(!audioBuffer)return;let s=+$('startRange').value,e=+$('endRange').value;if(s>=e){if(document.activeElement===$('startRange'))$('endRange').value=Math.min(audioBuffer.duration,s+.1);else $('startRange').value=Math.max(0,e-.1);s=+$('startRange').value;e=+$('endRange').value;} $('startLabel').textContent=s.toFixed(1)+'s';$('endLabel').textContent=e.toFixed(1)+'s';$('durationLabel').textContent='Selected: '+(e-s).toFixed(1)+'s';}
+$('startRange').addEventListener('input',updateTrim);$('endRange').addEventListener('input',updateTrim);
+$('resetAudio').onclick=()=>{if(!audioBuffer)return;$('startRange').value=0;$('endRange').value=audioBuffer.duration;updateTrim();};
+function wavBlob(buffer,start,end){const rate=buffer.sampleRate,from=Math.floor(start*rate),to=Math.floor(end*rate),len=to-from,ch=buffer.numberOfChannels;const out=new ArrayBuffer(44+len*ch*2),v=new DataView(out);const write=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};write(0,'RIFF');v.setUint32(4,36+len*ch*2,true);write(8,'WAVE');write(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,rate,true);v.setUint32(28,rate*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);write(36,'data');v.setUint32(40,len*ch*2,true);let off=44;for(let i=0;i<len;i++)for(let c=0;c<ch;c++){let x=Math.max(-1,Math.min(1,buffer.getChannelData(c)[from+i]));v.setInt16(off,x<0?x*32768:x*32767,true);off+=2;}return new Blob([out],{type:'audio/wav'});}
+$('exportWav').onclick=()=>{if(!audioBuffer)return;const blob=wavBlob(audioBuffer,+$('startRange').value,+$('endRange').value);downloadBlob(blob,audioName+'-trimmed.wav');$('audioStatus').textContent='WAV exported. Check your Downloads folder.';};
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
+let recorder=null,recordChunks=[];
+$('recordBtn').onclick=async()=>{try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recorder=new MediaRecorder(stream);recordChunks=[];recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(recordChunks,{type:recorder.mimeType||'audio/webm'});const url=URL.createObjectURL(blob);$('recordPreview').src=url;$('recordPreview').classList.remove('hidden');$('recordDownload').href=url;$('recordDownload').classList.remove('hidden');$('recordDownload').download='sound-sticker-recording.'+(blob.type.includes('ogg')?'ogg':'webm');$('recordStatus').textContent='Recording ready to download.';stream.getTracks().forEach(t=>t.stop());};recorder.start();$('recordBtn').disabled=true;$('stopRecord').disabled=false;$('recordStatus').textContent='Recording…';}catch(e){$('recordStatus').textContent='Microphone permission was not granted or is unavailable.';}};
+$('stopRecord').onclick=()=>{if(recorder&&recorder.state!=='inactive'){recorder.stop();$('recordBtn').disabled=false;$('stopRecord').disabled=true;}};
+let imageObj=null;
+$('imageFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);imageObj=new Image();imageObj.onload=()=>{const c=$('imageCanvas'),ctx=c.getContext('2d');ctx.clearRect(0,0,512,512);const mode=$('bgMode').value;if(mode==='white'){ctx.fillStyle='#fff';ctx.fillRect(0,0,512,512)}if(mode==='green'){ctx.fillStyle='#9be2ad';ctx.fillRect(0,0,512,512)}const scale=Math.min(512/imageObj.width,512/imageObj.height),w=imageObj.width*scale,h=imageObj.height*scale;ctx.drawImage(imageObj,(512-w)/2,(512-h)/2,w,h);c.classList.remove('hidden');$('exportPng').disabled=false;$('imageStatus').textContent='Image ready. Export as a square PNG.';URL.revokeObjectURL(url);};imageObj.onerror=()=>{$('imageStatus').textContent='Could not load this image.'};imageObj.src=url;};
+$('bgMode').onchange=()=>{if(imageObj){const f=$('imageFile').files[0];if(f){const ev={target:{files:[f]}};$('imageFile').dispatchEvent(new Event('change'));}}};
+$('exportPng').onclick=()=>{$('imageCanvas').toBlob(blob=>{if(blob){downloadBlob(blob,'sound-sticker.png');$('imageStatus').textContent='PNG exported. Check your Downloads folder.';}},'image/png');};
+$('videoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;$('videoPreview').src=URL.createObjectURL(f);$('videoPreview').classList.remove('hidden');$('videoStatus').textContent='Video loaded for preview. Advanced editing is coming in the next stage.';};
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').hidden=false;});
+$('installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').hidden=true;}};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>

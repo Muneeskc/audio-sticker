@@ -1,0 +1,17 @@
+{
+  "name": "Sound Sticker Studio",
+  "short_name": "Sound Studio",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d1511",
+  "theme_color": "#101813",
+  "description": "Create audio clips and sticker images on your device.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
